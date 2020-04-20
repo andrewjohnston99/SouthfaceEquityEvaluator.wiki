@@ -98,4 +98,56 @@ To get this all setup, navigate to your project folder on your local computer. Y
 ```
 $ git remote add production ssh://root@your_project.com/var/repo/your_repo
 ```
-Now you'll be able to use the command `git push production master` to push code to your server. 
+Once you have production ready code you can use the command `git push production master` to push it to your server. You can verify that the git hook works by logging back into your server and navigating to `var/www/your_project.com`. You should see the files from your local computer here. 
+
+### 6. Running composer
+Now that your Laravel project is on the server, you can use composer to get all the project requirements.
+```
+$ cd /var/www/your_project.com
+$ composer install --no-dev
+```
+Before you can view your project in the web browser, you need to give your server permissions over the project directory. 
+```
+$ sudo chown -R :www-data /var/www/your_project.com
+$ sudo chmod -R 775 /var/www/your_project.com/storage
+$ sudo chmod -R 775 /var/www/your_project.com/bootstrap/cache
+```
+### 7. Setup the database
+Before you run your migrations and you'll need to create your database.
+```
+$ mysql -u root -p 'yourverysecurepassword'
+mysql> CREATE DATABASE your_project_db
+```
+You should see your new database listed by using the command `SHOW DATABASES;`. You can quit MySQL using the `\q`.
+
+### 8. Configure Laravel
+Make sure you're in your project folder at `/var/www/your_project.com`. That's where you'll setup the Laravel configuration. Laravel includes an example file called `.env.example` with the typical environment variables. Your server's configuration will be a bit different. Before you edit things for your server, copy the example file to your main `.env` file.
+```
+$ cp .env.example .env
+```
+You're going to set `APP_ENV` to `production` and `APP_DEBUG` to `false`. Leave the APP_KEY as the default value for now because you'll change that using artisan. Your `DB_HOST` will be `localhost`. Update the `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD` to match the credentials you just created in MySQL. You should also change your `MAIL` settings to match your email service provider.
+```
+APP_ENV=production
+APP_DEBUG=false
+APP_KEY=SomeRandomString
+
+DB_HOST=localhost
+DB_DATABASE=<your_project_db>
+DB_USERNAME=root
+DB_PASSWORD=XXXXXXXXXXX
+
+CACHE_DRIVER=file
+SESSION_DRIVER=file
+QUEUE_DRIVER=sync
+
+REDIS_HOST=localhost
+REDIS_PASSWORD=null
+REDIS_PORT=6379
+
+MAIL_DRIVER=smtp
+MAIL_HOST=outlook.office365.com
+MAIL_PORT=587
+MAIL_USERNAME=XXXXXXXXXXX
+MAIL_PASSWORD=XXXXXXXXXXX
+MAIL_ENCRYPTION=tls
+```
