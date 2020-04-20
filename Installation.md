@@ -159,4 +159,19 @@ The command will write to your `.env` for you, so there's no need to copy it to 
 
 Navigate to `config/app.php`. You should change the `url` to be your project's domain name. You should also update the `timezone`. Save those changes and navigate to `config/prismic.php`. Update the `url` and `token` to match those of your Prismic project. You can find your project's credentials in the project API settings on Prismic. The last config you'll need to edit is `config/mail.php`. Update the from section to include your project's email address and name. 
 
-### 9. 
+### 9. Cache settings
+There are lots of config files for the application, so it's good practice to created a single cached config file.
+```
+$ php artisan config:cache
+```
+### 10. Migrations
+Now that everything is setup, you can migrate your database. When you run the migrations, it will warn you that your app is in production. Type `y` to continue.
+```
+$ php artisan migrate
+```
+Once the migrations finish, you'll need to seed the database. 
+```
+$ php artisan db:seed
+```
+---
+You're finally done! Your application should be all set up.
