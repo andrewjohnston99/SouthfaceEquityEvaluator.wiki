@@ -7,15 +7,7 @@ Laravel projects work best on a dedicated server. You'll need to either create o
 ### 2. Configure your SSH setup
 You'll be using git and Artisan commands to manage and deploy your project. To do this, you'll need to SSH into the machine. This keeps things secure and allows for multiple team members to safely access the project. We won't go into detail about how to set up SSH here, but if you need help Digital Ocean wrote [a great article](https://www.digitalocean.com/community/tutorials/initial-server-setup-with-ubuntu-16-04) on getting everything setup. 
 
-### 3. Installing dependencies
-In order to get Laravel's dependencies installed on your server, you'll need to composer. Once logged into your sever, execute the following commands to install composer and git.
-```
-$ sudo apt-get update
-$ sudo apt-get install git composer -y
-```
-Once the installation is finished, we can use git to clone the our project's repository.
-
-### 4. Configuring Nginx
+### 3. Configuring Nginx
 You've got everything ready to install the dependencies for your project. Now it's time to get the specific folder for your site setup. Laravel provides this [example configuration](https://laravel.com/docs/7.x/deployment) in their documentation. 
 ```
 server {
@@ -52,12 +44,58 @@ server {
     }
 }
 ```
-You'll need to update the first and second lines with the domain that you've created for the project. After you've edited the Nginx config, you can run the following command to make sure that there aren't any errors in the file.
+By default Ngnix looks in `/var/www/` for the files to serve. The root of your project will be `/var/www/your_project.com/public`. You'll need to make a folder to place your app in.
 ```
-sudo ngnix -t
+$ sudo mkdir -p /var/www/your_project.com
+```
+Then update the Nginx config to point to your new project folder. Once that's done, you can run the following command to make sure that there aren't any errors in the file.
+```
+$ sudo ngnix -t
 ```
 If everything is good to go, you should get a notice that syntax is okay, and the test was successful. Restart Nginx to load the new config.
 ```
-sudo systemctl reload nginx
+$ sudo systemctl reload nginx
 ```
 
+### 4. Install Composer
+In order to get Laravel's dependencies installed on your server, you'll need to composer. You can find instructions on [GetComposer.org](https://getcomposer.org/). The necessary commands are provided below.
+```
+$ cd ~
+$ sudo apt-get update
+$ curl -sS https://getcomposer.org/installer | php
+```
+Now you have `composer.phar` available. You can move it into your bin, so that all you have to type is `composer` to run commands.
+```
+$ sudo mv composer.phar /usr/local/bin/composer
+```
+### 5. Install git
+You'll need to use git to clone the project and deploy your application.
+```
+$ sudo apt-get install git
+```
+Once the installation is finished, we can use git to clone the our project's repository.
+
+### 5. Cloning your project
+We're going to use git hooks to move your project files after a git push.
+```
+$ cd /var
+$ mkdir repo && cd repo
+$ git clone <your git repository>
+$ cd your_repo/hooks
+```
+Once in the `hooks/` folder, you'll need to create a file called `post-receive`. Add the following lines to that file:
+```
+#!/bin/sh
+git --work-tree=/var/www/your_project.com --git-dir=/var/repo/your_repo checkout -f
+```
+After you save `/var/repo/your_repo/hooks/post-receive`, you'll need to give it the correct permissions to copy files to your project directory.
+```
+sudo chmod +x post-receive
+```
+You can exit your server now using the command `exit`. Now we can setup your local computer to push to your server just like when you push to github. You're going to set a new remote called `production` that represents your live website. When that's setup you'll be able to push to the server from your local computer by using the command `git push production master`. You'll still be able to push to github using the command `git push origin master`. The idea is that you can continue to develop and utilize github as usual, but when you're ready for changes to go live, you can push to `production`. 
+
+To get this all setup, navigate to your project folder on your local computer. You're going to add a new remote with your project's domain name.
+```
+$ git remote add production ssh://root@your_project.com/var/repo/your_repo
+```
+Now you'll be able to use the command `git push production master` to push code to your server. 
